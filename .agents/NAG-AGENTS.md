@@ -121,9 +121,11 @@ before configured `slow`, in separate commands. **NAG invariant:** never run
 `very_slow` without explicit approval from the user in the current workflow.
 Missing tier commands are visible validation gaps.
 
-NAG's generic integration-test preference is real infrastructure. The active
-repository owns all mock exceptions and infrastructure policy in
-`.agents/NAG-CONFIG.md` or active `AGENTS.md` guidance.
+All spec implementations should include creation of unit and/or integration tests that verify functionality, correctness, parallelism, boundary conditions, and plausible error scenarios.
+    - Integration tests use real infrastructure whenever feasible (examples: database servers, pub/sub servers). Integration tests manage resource creation and tear-down to ensure no corruption of production data (e.g. new DB per test module w/ tear-down and deletion after the test). Integration tests should not use mocks for infrastructure components unless the resources are unavailable or the user provides specific guidance.
+    - Use of production classes, functions, and components in tests is strongly preferred over mocks. Use mocks only when unavoidable. If a small production change would alleviate a need for mocks without adding risk or significant complexity, alert the user and request guidance / permission from the user before proceeding.
+
+Unit tests are preferred only when no infrastructure components are in the call chain in production or when testing specific use case / boundary conditions where real-world infrastructure capabilities / failures would not impact the case under test.
 
 Write generated NAG artifacts only to the configured repository-local artifact
 path. **NAG invariant:** reject artifact destinations outside the repository
