@@ -55,7 +55,8 @@ This is how we achieve high-quality code at a reasonable speed and price.
 1. Code is the primary source of documentation.
 2. Deterministic checks and metrics provide guardrails for all agent-based development.
 3. Orchestrate iterative development between higher-tier architect/orchestrator models and lower-tier implementation models.
-4. Use high-level visualizations for developer review.
+4. Use high-level visualizations for developer review.*
+   - NOTE: We currently only have the open-source plugin brought in from https://github.com/foomoon/test-dashboard for test visualization. This is in beta and still needs additional work to become stable. This would be a good place for new contributions.
 
 ## Getting Started
 
