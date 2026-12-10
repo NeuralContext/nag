@@ -24,7 +24,7 @@ Before using any NAG skill:
 4. Apply the configuration section for the active skill, if present.
 5. If a required file or setting is missing, use the fallbacks below and
    report the gap. Never invent a destructive, networked, or expensive command.
-6. Nag skills assume codex was started from the root directory of a git repository. Verify 
+6. Nag skills assume the agent (Codex or Claude Code) was started from the root directory of a git repository. Verify
   this is correct upon initial tool startup. If it is not the case, warn the user.
 
 ## Goals and Principles
@@ -48,7 +48,8 @@ If you are requested to "only" or "exclusively" or "just" review one or more art
 - The installed `nag` plugin — provides the reusable NAG skills. Repository-local `.agents/` contains only repository-owned guidance, configuration, and feature artifacts.
 - `.agents/NAG-CONFIG.md` - repository-specific information for NAG skills. Read it before invoking a NAG skill and apply the corresponding section.
 
-This file is the root instruction file; `CLAUDE.md` is a symlink to it.
+The root `AGENTS.md` is the instruction bootstrap; Claude Code reads it through a
+`CLAUDE.md` symlink to it.
 
 ## Repository context and design documents
 
@@ -105,6 +106,7 @@ A frozen feature directory may be deleted when the user requests cleanup.
             nag: true
         ```
 - Repository specific instructions, exclusions, references, and overrides for NAG skills are found in `.agents/NAG-CONFIG.md`
+- `$skill-name` names a NAG skill. Invoke it as `$skill-name` in Codex and as `/nag:skill-name` in Claude Code.
 
 ## Test execution and artifacts
 

@@ -26,6 +26,21 @@ evidence without making generated artifacts authoritative.
 - README.md and $configure-nag help configure NAG for a repository
 - $create-spec and $architect-and-orchestrate help you design, implement, test, and review.
 
+## Agent platforms
+
+NAG supports Codex and Claude Code from one plugin so that skills, scripts,
+and guidance are never forked per platform. Only the thin, platform-specific
+manifests differ (`.codex-plugin/` and `.claude-plugin/`, plus one marketplace
+file each), because their formats are incompatible. Claude Code reads
+`CLAUDE.md` rather than `AGENTS.md`, so `CLAUDE.md` is a symlink to
+`AGENTS.md` and both agents follow the same bootstrap.
+
+Each platform needs a lower-tier implementer and repository permission presets.
+Claude Code plugins can ship agents, so its implementer lives in the plugin
+(`nag:implementer`) and needs no per-repository file or pinned download.
+Permissions cannot come from a plugin, so `$configure-nag` fetches and merges
+`.claude/settings.json` like the `.codex/` presets.
+
 ## Guidance and configuration
 
 ```mermaid
@@ -36,6 +51,8 @@ flowchart TD
     A --- C[.agents/NAG-CONFIG.md<br/>Repository paths, commands, and overrides]
     C ---|Overrides shared defaults| N
 ```
+
+Architecture and review guidance can be found in the [Architecture Guidelines](./architecture-guidelines.md)
 
 ## Skill orchestration
 

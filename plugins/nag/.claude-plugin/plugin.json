@@ -1,0 +1,11 @@
+{
+  "name": "nag",
+  "version": "0.3.0",
+  "description": "NAG gated multi-agent software-development workflow skills for Claude Code.",
+  "author": {
+    "name": "NeuralContext"
+  },
+  "homepage": "https://github.com/NeuralContext/nag",
+  "repository": "https://github.com/NeuralContext/nag",
+  "license": "MIT"
+}

@@ -59,7 +59,7 @@ Use `$create-spec` to establish `.agents/specs/<feature-name>/spec-v1.md`. For e
 For each iteration:
 
 1. Use the approved initial spec or create a follow-up spec that is specific enough for an independent implementation agent: outcome, in/out of scope, relevant files or components, design decisions, ordered work, acceptance criteria, validation, and known risks. Include dependency availability, fallback checks, and known validation gaps.
-2. Spawn a lower-tier subagent to implement the current spec. Give it the spec location/content, relevant repository context, and a bounded instruction to implement and validate only that iteration. The orchestrator keeps architectural ownership and reviews the result; it does not silently substitute itself as the implementation agent.
+2. Spawn a lower-tier subagent to implement the current spec. Use the repository's `implementer` agent when defined (the plugin's `nag:implementer` in Claude Code); otherwise explicitly select a lower-tier model. Give it the spec location/content, relevant repository context, and a bounded instruction to implement and validate only that iteration. The orchestrator keeps architectural ownership and reviews the result; it does not silently substitute itself as the implementation agent.
 3. Have the implementer execute the following validation skills in order when available. For each check, fix issues and rerun it before moving on. After later fixes, including dead-code removal, repeat affected checks until all required checks pass. Keep cleanup scoped to the implementation and impacted code.
 
    | Order | Skill | Purpose |

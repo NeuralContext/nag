@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 import signal
 import sys
@@ -24,6 +25,11 @@ CODEX_RESOURCES = (
     ("templates/.codex/config.toml", "210eab80c20e41b50bd1efcbd4ba96365ad460de5f8bd154bfbecb99aaf9da61", "toml"),
     ("templates/.codex/agents/implementer.toml", "bd8178a4d1168395f5ae966ce82ac667ccbb6120dc18ef2a50ac0030dc57f0b8", "toml"),
 )
+CLAUDE_RESOURCES = (
+    ("templates/.claude/settings.json", "14cd355424b3967296b1a18fbb784703972a4d51028a776c21cdcbc30100ecd1", "json"),
+)
+PRESET_RESOURCES = {"--include-codex": CODEX_RESOURCES, "--include-claude": CLAUDE_RESOURCES}
+USAGE = "Usage: fetch_nag_resources.py [--include-codex] [--include-claude]"
 
 
 class FetchError(Exception):
@@ -37,12 +43,10 @@ class NoRedirectHandler(HTTPRedirectHandler):
         return None
 
 
-def fail_if_invalid_arguments(arguments: list[str]) -> bool:
-    if not arguments:
-        return False
-    if arguments == ["--include-codex"]:
-        return True
-    raise FetchError(2, "Usage: fetch_nag_resources.py [--include-codex]")
+def select_resources(arguments: list[str]) -> tuple:
+    if len(set(arguments)) != len(arguments) or not set(arguments) <= PRESET_RESOURCES.keys():
+        raise FetchError(2, USAGE)
+    return REQUIRED_RESOURCES + sum((PRESET_RESOURCES[flag] for flag in PRESET_RESOURCES if flag in arguments), ())
 
 
 def validate_shape(content: bytes, resource_path: str, resource_kind: str) -> None:
@@ -53,6 +57,11 @@ def validate_shape(content: bytes, resource_path: str, resource_kind: str) -> No
         raise FetchError(4, f"Downloaded Markdown has no heading: {resource_path}")
     if resource_kind == "toml" and not any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines()):
         raise FetchError(4, f"Downloaded TOML has no content: {resource_path}")
+    if resource_kind == "json":
+        try:
+            json.loads(text)
+        except ValueError as error:
+            raise FetchError(4, f"Downloaded JSON is malformed: {resource_path}") from error
 
 
 def download_resource(opener, staging_directory: Path, resource: tuple[str, str, str]) -> None:
@@ -83,7 +92,7 @@ def download_resource(opener, staging_directory: Path, resource: tuple[str, str,
 def main(arguments: list[str]) -> int:
     if sys.version_info < (3, 8):
         raise FetchError(2, "Python 3.8 or newer is required")
-    include_codex = fail_if_invalid_arguments(arguments)
+    resources = select_resources(arguments)
     try:
         staging_directory = Path(tempfile.mkdtemp(prefix="nag-resources."))
     except OSError as error:
@@ -96,7 +105,6 @@ def main(arguments: list[str]) -> int:
     signal.signal(signal.SIGINT, interrupted)
     signal.signal(signal.SIGTERM, interrupted)
     try:
-        resources = REQUIRED_RESOURCES + (CODEX_RESOURCES if include_codex else ())
         opener = build_opener(NoRedirectHandler())
         for resource in resources:
             download_resource(opener, staging_directory, resource)
