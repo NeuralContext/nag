@@ -1,0 +1,17 @@
+{
+  "name": "nag",
+  "owner": {
+    "name": "NeuralContext"
+  },
+  "metadata": {
+    "description": "Neural Context's NAG agent-workflow plugin."
+  },
+  "plugins": [
+    {
+      "name": "nag",
+      "source": "./plugins/nag",
+      "description": "NAG gated multi-agent software-development workflow skills.",
+      "category": "productivity"
+    }
+  ]
+}

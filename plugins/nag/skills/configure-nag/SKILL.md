@@ -23,32 +23,31 @@ branches.
    Missing `.agents/NAG-AGENTS.md` and `.agents/NAG-CONFIG.md` are expected for
    an unconfigured repository. Inventory either file when present, along with
    `AGENTS.md` and existing working-tree changes.
-3. Prompt once whether to apply the recommended NAG presets. Name the only
-   supported files—`.codex/config.toml` and `.codex/agents/implementer.toml`—
-   and explain that acceptance authorizes a merge preserving unrelated local
-   settings. If declined, do not fetch or modify either file.
-4. Invoke `scripts/fetch_nag_resources.py` from this skill directory with a
-   Python 3.8-or-newer interpreter, with `--include-codex` only when accepted.
-   Locate an available Python 3 host command (for example `python3`, `python`,
-   or Windows `py -3`) before invocation; if none is available, report the
-   blocker before target writes. This script is the exclusive mechanism for
-   canonical resource retrieval: do not construct URLs or use ad hoc network,
-   Git, browser, or local-template fallbacks.
-5. On a nonzero result, stop before target writes and report its diagnostics,
-   script path, pinned commit `ba3bfe15408d523db5df467d72601493b294368e`, and
-   the exact resource URL that failed. On success, capture its sole stdout
-   absolute staging path, require that directory to exist, and read only staged
-   resources. Remove exactly that returned directory after applying or
-   abandoning merges.
+3. Determine whether the target uses Claude Code: it does when this skill runs
+   in Claude Code; otherwise ask once. Then prompt once whether to apply the
+   recommended NAG presets. Name the only supported files—Codex:
+   `.codex/config.toml` and `.codex/agents/implementer.toml`; Claude Code, only
+   when used: `.claude/settings.json`—and explain that acceptance authorizes a
+   merge preserving unrelated local settings. The user may accept either set.
+   If declined, do not modify those files. Claude Code's lower-tier
+   implementer is the plugin's `nag:implementer` agent and needs no file.
+4. Read canonical resources only from the `assets/` directory of this skill,
+   which ships with the installed plugin. Never download them, use the
+   network, or read them from another checkout. A missing or unreadable asset
+   is a blocker: stop before target writes and report it.
 
-The fetch script verifies every selected byte before returning its staging path.
-Network denial, redirect/HTTP failure, missing content, malformed content, or
-checksum failure is a blocker; never partially configure or use an unpinned
-fallback.
+| Asset | Target |
+| --- | --- |
+| `assets/AGENTS.md` | NAG bootstrap block in `AGENTS.md` |
+| `assets/NAG-AGENTS.md` | `.agents/NAG-AGENTS.md` |
+| `assets/NAG-CONFIG.md` | `.agents/NAG-CONFIG.md` (initial configuration) |
+| `assets/codex/config.toml` | `.codex/config.toml` |
+| `assets/codex/agents/implementer.toml` | `.codex/agents/implementer.toml` |
+| `assets/claude/settings.json` | `.claude/settings.json` |
 
 ## Classify and reconcile repository configuration
 
-Classify the state after verified resources are available:
+Classify the state:
 
 - If both `.agents/NAG-AGENTS.md` and `.agents/NAG-CONFIG.md` are absent,
   report `initial configuration`.
@@ -56,17 +55,23 @@ Classify the state after verified resources are available:
   partial-configuration gap.
 
 For the root `AGENTS.md`, preserve all repository-owned text. Create it when
-absent. Extract the NAG workflow bootstrap from the verified staged
-`AGENTS.md`, then insert it when absent surrounded by one stable
+absent. Extract the NAG workflow bootstrap from `assets/AGENTS.md`, then insert it when absent surrounded by one stable
 `<!-- NAG:START -->` / `<!-- NAG:END -->` pair. Update exactly one recognizable
 canonical or prior NAG block in place; never duplicate it. If multiple
 candidates or materially edited candidates exist, display the conflict and
 obtain approval before editing. Re-scan after writing and prove exactly one
 effective bootstrap block remains.
 
-Create `.agents/` as needed. For an initial configuration, write the verified
-canonical `.agents/NAG-AGENTS.md` and initialize `.agents/NAG-CONFIG.md` from
-the verified template. On update, reconcile portable guidance with the
+When the target uses Claude Code, make Claude Code load the root
+`AGENTS.md`. If `CLAUDE.md` is absent, create it as a relative symlink to
+`AGENTS.md`; where symlinks are unavailable, create it containing only
+`@AGENTS.md`. If a `CLAUDE.md` file exists that neither links to nor imports
+`AGENTS.md`, ask before appending a `@AGENTS.md` line. Never remove
+repository-owned `CLAUDE.md` content.
+
+Create `.agents/` as needed. For an initial configuration, write the canonical
+`.agents/NAG-AGENTS.md` and initialize `.agents/NAG-CONFIG.md` from the
+template. On update, reconcile portable guidance with the
 canonical version only when ownership is clear. Surface ambiguous local
 divergence and ask before replacing it. Reconcile an existing configuration by
 section/key: retain resolved repository paths, commands, policies, overrides,
@@ -74,10 +79,15 @@ enablement choices, and rationales. Never replace a resolved value with an
 angle-bracket template placeholder. Replace live references to prior skill
 names with `$configure-nag`; do not rewrite frozen feature history.
 
+`$run-tests` is enabled by default. On initial configuration, keep it enabled;
+unresolved tier commands remain unconfigured gaps and never justify disabling
+it. On update, retain `Enabled: no` only when it has a recorded rationale;
+otherwise ask the user whether to enable it. Record a rationale whenever any
+skill is set to `Enabled: no`.
+
 When NAG presets were accepted, do the following:
-  - From the returned staging directory, merge
-    `templates/.codex/config.toml` into the target repository's
-    `.codex/config.toml` and `templates/.codex/agents/implementer.toml` into
+  - Merge `assets/codex/config.toml` into the target repository's
+    `.codex/config.toml` and `assets/codex/agents/implementer.toml` into
     the target repository's `.codex/agents/implementer.toml`;
   - Retain unrelated TOML settings and agent definitions. If a conflict cannot be
   resolved safely, preserve the target value and report it. 
@@ -93,7 +103,14 @@ When NAG presets were accepted, do the following:
     - IF the user replies negatively, don't remove any filepaths from .codex/config
     - IF the user replies with a list of filepaths, only remove those filepaths from .codex/config 
 
-Do nothing in`.codex/` if the user declined the NAG preset prompt.
+When Claude Code presets were accepted, merge
+`assets/claude/settings.json` into the target repository's
+`.claude/settings.json`. Add missing rules to each `permissions` list
+(`allow`, `ask`, `deny`) without duplicates and retain every other key and
+rule. If an existing rule conflicts with a preset rule for the same path,
+preserve the target rule and report it.
+
+Do nothing in `.codex/` or `.claude/` for a preset set the user declined.
 
 Repeated runs with unchanged inputs must not create formatting churn, reorder
 unrelated content, or add another bootstrap block. Ask before ambiguous,
@@ -101,7 +118,7 @@ moderate-or-higher-risk, security-sensitive, or destructive changes.
 
 ## Terminal guidance audit
 
-After the verified bootstrap and portable guidance are configured, read
+After the bootstrap and portable guidance are configured, read
 `.agents/NAG-AGENTS.md` and `.agents/NAG-CONFIG.md` and perform this terminal
 phase. Discover active guidance, plugin-visible NAG skill metadata and declared
 requirements, language/package manifests, task scripts, CI, formatter/linter/
@@ -137,8 +154,9 @@ End with this report, leaving all changes unstaged and uncommitted:
 - Target: resolved repository root
 - Files added and modified
 - Existing values preserved and conflicts requiring approval
-- Pinned source commit and download verification result
-- `.codex` preset choice: accepted or declined
+- NAG plugin version used (from the installed plugin manifest)
+- `.codex` and `.claude` preset choices: accepted, declined, or not used
+- `CLAUDE.md`: symlinked, imports `AGENTS.md`, unchanged, or not used
 - Applicability decisions and unresolved gaps/placeholders
 - Validation commands and results
 - Git state: changes are unstaged and uncommitted

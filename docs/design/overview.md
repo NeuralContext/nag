@@ -19,12 +19,38 @@ configuration. Shared defaults and safety invariants remain consistent across
 projects, while each repository supplies its own commands, paths,
 infrastructure policies, and skill applicability. `$configure-nag` is the
 repository configuration and reconciliation entry point; it initializes
-canonical guidance and configuration from a verified, commit-pinned public NAG
-source. Versioned specifications and reviews make iteration traceable, and
+canonical guidance and configuration from assets bundled with the installed
+plugin. Versioned specifications and reviews make iteration traceable, and
 concise visualizations help developers understand the resulting code and test
 evidence without making generated artifacts authoritative.
 - README.md and $configure-nag help configure NAG for a repository
 - $create-spec and $architect-and-orchestrate help you design, implement, test, and review.
+
+## Agent platforms
+
+NAG supports Codex and Claude Code from one plugin so that skills, scripts,
+and guidance are never forked per platform. Only the thin, platform-specific
+manifests differ (`.codex-plugin/` and `.claude-plugin/`, plus one marketplace
+file each), because their formats are incompatible. Claude Code reads
+`CLAUDE.md` rather than `AGENTS.md`, so `CLAUDE.md` is a symlink to
+`AGENTS.md` and both agents follow the same bootstrap.
+
+Each platform needs a lower-tier implementer and repository permission presets.
+Claude Code plugins can ship agents, so its implementer lives in the plugin
+(`nag:implementer`) and needs no per-repository file. Permissions cannot come
+from a plugin, so `$configure-nag` merges `.claude/settings.json` like the
+`.codex/` presets.
+
+## Bundled assets
+
+`$configure-nag` reads guidance, the configuration template, and presets from
+its own `assets/` directory rather than downloading them. Users already trust
+the plugin version they install, so a separate verified download added
+release overhead without adding a trust boundary. Bundling
+keeps assets in step with the skill version and removes network access from
+configuration. This repository's own copies of shared guidance are symlinks to
+those assets so each file exists once; files that differ for this repository,
+such as `.agents/NAG-CONFIG.md` and the active presets, remain separate.
 
 ## Guidance and configuration
 
@@ -36,6 +62,8 @@ flowchart TD
     A --- C[.agents/NAG-CONFIG.md<br/>Repository paths, commands, and overrides]
     C ---|Overrides shared defaults| N
 ```
+
+Architecture and review guidance can be found in the [Architecture Guidelines](./architecture-guidelines.md)
 
 ## Skill orchestration
 
