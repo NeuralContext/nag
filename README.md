@@ -134,6 +134,32 @@ records them as applicable, disabled, inapplicable, or unavailable rather than
 rewriting them for another ecosystem. `$run-tests` is enabled by default, and
 disabling any skill requires a recorded rationale.
 
+## Update the Nag Plugin
+
+Nag is under active development, so check for updates periodically.
+
+**Codex:** refresh the marketplace, reinstall, and confirm the new version:
+
+```shell
+codex plugin marketplace upgrade nag
+codex plugin add nag@nag
+codex plugin list
+```
+
+If `codex plugin list` still shows the old version, run
+`codex plugin remove nag@nag`, then `codex plugin add nag@nag`.
+
+**Claude Code:** refresh the marketplace and update the plugin:
+
+```shell
+claude plugin marketplace update nag
+claude plugin update nag@nag
+```
+
+Restart Codex or Claude Code after updating. Then rerun `$configure-nag` in
+each repository and review the diff: skill updates apply immediately, but the
+guidance and presets it copies into your repository change only when it runs.
+
 > **WORK IN PROGRESS:** Some skills in the process below aren't included yet.
 > Discover actual skill files for every workflow run; do not rely on this table
 > as a capability registry. Missing and unconfigured validations remain visible
