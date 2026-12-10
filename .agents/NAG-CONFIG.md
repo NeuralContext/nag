@@ -1,6 +1,6 @@
 # NAG Configuration
 
-This is the configuration for the NAG repository itself. Consuming repositories should replace the examples below with their own commands and policies.
+This is the configuration for the NAG repository itself. Consuming repositories are initialized from the template in `plugins/nag/skills/configure-nag/assets/NAG-CONFIG.md`.
 
 Angle-bracket values are placeholders, not executable commands. A skill that
 depends on an unresolved placeholder is unconfigured until
@@ -17,6 +17,7 @@ depends on an unresolved placeholder is unconfigured until
 
 ### `$run-tests`
 - Enabled: no
+- Rationale: this repository has no test suite.
 
 | Tier | Command | Configured |
 | --- | --- | --- |
@@ -33,6 +34,7 @@ depends on an unresolved placeholder is unconfigured until
 ### `$test-dashboard`
 
 - Enabled: no
+- Rationale: this repository has no Python test suite.
 - Output: `tmp/test-dashboard.html`
 - Data output: `tmp/test-dashboard-data.json`
 - Additional configuration: Python + pytest only; requires `pytest`,

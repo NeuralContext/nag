@@ -28,6 +28,7 @@ extends = ":workspace"
 ".codex/" = "read"
 ".agents/" = "read"
 "AGENTS.md" = "read"
+"plugins/nag/skills/configure-nag/assets" = "read"
 
 
 # Hard block: Codex cannot read or write these through its sandbox.

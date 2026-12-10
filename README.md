@@ -24,12 +24,14 @@ AI has exploded the world of software development (we mean this in a good way). 
 | [`.agents/plugins/`](.agents/plugins/), [`.claude-plugin/`](.claude-plugin/) | Codex and Claude Code marketplace definitions. |
 | `.agents/specs/<feature-name>/` | A feature's versioned specs, peer reviews, and change summary. |
 | [`.codex/`](.codex/) | Active Codex configuration for this repository. |
-| [`templates/.codex/`](templates/.codex/) | Reusable Codex presets fetched by `$configure-nag` for consuming repositories. |
-| [`.claude/`](.claude/), [`templates/.claude/`](templates/.claude/) | Claude Code permission settings for this repository (a symlink to the template) and the preset `$configure-nag` fetches for consuming repositories. |
-| [`AGENTS.md`](AGENTS.md) | Small bootstrap that connects repository guidance to NAG. `CLAUDE.md` is a symlink to it for Claude Code. |
-| [`.agents/NAG-AGENTS.md`](.agents/NAG-AGENTS.md) | Portable NAG-wide defaults and invariants. |
+| [`.claude/`](.claude/) | Active Claude Code permission settings for this repository. |
+| [`configure-nag/assets/`](plugins/nag/skills/configure-nag/assets/) | Guidance, configuration template, and Codex / Claude Code presets that `$configure-nag` applies to consuming repositories. They ship with the plugin; nothing is downloaded during configuration. |
+| [`AGENTS.md`](AGENTS.md) | Small bootstrap that connects repository guidance to NAG. A symlink to the bootstrap asset; `CLAUDE.md` is a symlink to it for Claude Code. |
+| [`.agents/NAG-AGENTS.md`](.agents/NAG-AGENTS.md) | Portable NAG-wide defaults and invariants. A symlink to the canonical asset. |
 | [`.agents/NAG-CONFIG.md`](.agents/NAG-CONFIG.md) | Repository-owned paths, commands, policies, and overrides. |
 | [`README.md`](README.md) | You are here. Bootstrapping and process information for bipeds with large organic neural networks. |
+
+This repository uses symlinks so each file exists once. On Windows, enable Git symlink support before cloning.
 
 ## Things That Matter (in order)
 
@@ -108,18 +110,16 @@ configuration skill separately in every repository where you want to use Nag.
 
 1. Open the target repository with the appropriate agent/model.
 2. Run `$configure-nag`.
-3. Approve network access
-   - NOTE: This uses TLS to pull base templates from a known-good commit hash
-4. Choose whether to apply the recommended presets: `.codex/` for Codex and, when the repository uses Claude Code, `.claude/settings.json`.
+3. Choose whether to apply the recommended presets: `.codex/` for Codex and, when the repository uses Claude Code, `.claude/settings.json`.
    - For Claude Code, the skill also links `CLAUDE.md` to `AGENTS.md` so Claude Code loads the Nag guidance. The lower-tier implementer comes from the plugin's `nag:implementer` agent, so no agent file is added to your repository.
-5. Resolve decisions or gaps reported by the skill.
-6. Review the unstaged diff.
-7. Commit the changes only when satisfied.
+4. Resolve decisions or gaps reported by the skill.
+5. Review the unstaged diff.
+6. Commit the changes only when satisfied.
 
 `$configure-nag` is the single entry point for both initial repository setup
-and later guidance/configuration reconciliation. Its deterministic fetch script
-retrieves and verifies the commit-pinned public inputs before target files are
-changed; NAG looks for design material at the configured path, defaulting to
+and later guidance/configuration reconciliation. It applies the guidance and
+presets bundled with the installed plugin version, so it needs no network
+access; update the plugin to get newer guidance. NAG looks for design material at the configured path, defaulting to
 `docs/design/`. When that directory does not exist, agents continue with other
 maintained repository documentation and report the missing reference.
 
@@ -131,7 +131,8 @@ invariants cannot be relaxed by repository configuration.
 Some skills are language-specific. `$test-dashboard` supports only Python +
 pytest, and `$dead-code-cleanup` supports Python + Poetry. `$configure-nag`
 records them as applicable, disabled, inapplicable, or unavailable rather than
-rewriting them for another ecosystem.
+rewriting them for another ecosystem. `$run-tests` is enabled by default, and
+disabling any skill requires a recorded rationale.
 
 > **WORK IN PROGRESS:** Some skills in the process below aren't included yet.
 > Discover actual skill files for every workflow run; do not rely on this table

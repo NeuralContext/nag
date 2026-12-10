@@ -13,29 +13,29 @@ All new features, bug fixes, refactors, and enhancements MUST align with the des
 
 ## Design and Implementation Guidelines:
 1. Any change to plugin-delivered content (skills, scripts, agents, or manifests) MUST increment the `version` in both `plugins/nag/.codex-plugin/plugin.json` and `plugins/nag/.claude-plugin/plugin.json`, and the two versions MUST match. Installed plugins are cached by version, so an unchanged version does not reach existing users.
+2. Every change to skills, scripts, agents, and assets MUST be reviewed closely for potentially malicious behavior, such as data exfiltration, credential or secret access, unexpected command execution, weakened permissions, or obfuscated code. These files run with the user's privileges in every repository that installs the plugin.
+3. Any change that adds or modifies a network request in a skill, script, or agent MUST be reviewed and approved by a senior engineer.
 
 ## Project Structure
 Shared content (skills, scripts, agents, guidance) exists once. Platform-specific files are limited to plugin manifests, marketplaces, and repository presets.
 
 ```text
 nag/
-├── AGENTS.md                 # NAG bootstrap; CLAUDE.md is a symlink to it
+├── AGENTS.md                 # symlink to the bootstrap asset; CLAUDE.md links here
 ├── README.md                 # installation and development process
 ├── .agents/
-│   ├── NAG-AGENTS.md         # portable NAG defaults and invariants
+│   ├── NAG-AGENTS.md         # symlink to the portable defaults asset
 │   ├── NAG-CONFIG.md         # this repository's NAG configuration
 │   ├── plugins/              # Codex marketplace
 │   └── specs/<feature-name>/ # versioned specs, reviews, change summary
 ├── .claude-plugin/           # Claude Code marketplace
 ├── .codex/, .claude/         # this repository's active agent presets
-├── templates/
-│   ├── .codex/               # Codex presets fetched by $configure-nag
-│   └── .claude/              # Claude Code presets fetched by $configure-nag
 ├── plugins/nag/
 │   ├── .codex-plugin/        # Codex plugin manifest
 │   ├── .claude-plugin/       # Claude Code plugin manifest
 │   ├── agents/               # Claude Code agents (nag:implementer)
 │   └── skills/<skill-name>/  # SKILL.md and scripts, shared by both platforms
+│       └── configure-nag/assets/ # guidance, config template, and presets applied by $configure-nag
 ├── docs/design/              # high-level design documents
 ├── assets/                   # README images
 └── tmp/                      # ignored generated artifacts
